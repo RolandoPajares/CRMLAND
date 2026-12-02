@@ -1,10 +1,11 @@
 <?php
 
+use App\Http\Middleware\EnsureActiveUser;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/login')->name('home');
+Route::redirect('/', 'login')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', EnsureActiveUser::class, 'verified'])->group(function () {
     Route::livewire('dashboard', 'pages::dashboard')->middleware('can:dashboard.view')->name('dashboard');
     Route::livewire('leads', 'pages::leads.index')->middleware('can:leads.view')->name('leads.index');
     Route::livewire('leads/{lead}', 'pages::leads.show')->middleware('can:leads.view')->name('leads.show');

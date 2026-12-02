@@ -18,6 +18,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class ReportExporter
 {
+    use ExportsModuleReports;
+
     public function download(ReportDocument $document, ReportFormat $format): StreamedResponse
     {
         return response()->streamDownload(function () use ($document, $format): void {
@@ -43,13 +45,13 @@ final class ReportExporter
 
         $writer = new Writer(new XlsxOptions(
             FALLBACK_STYLE: new Style(fontSize: 11, shouldWrapText: true),
-            properties: new Properties(title: $document->type->label(), creator: 'CRMLAND', lastModifiedBy: $document->author),
+            properties: new Properties(title: $document->label(), creator: 'CRMLAND', lastModifiedBy: $document->author),
         ));
 
         try {
             $writer->openToFile($path);
             $sheet = $writer->getCurrentSheet();
-            $sheet->setName($document->type->label());
+            $sheet->setName(substr($document->label(), 0, 31));
             $sheet->setColumnWidth(48, 1);
             $sheet->setColumnWidth(40, 2);
             $sheet->setColumnWidth(18, 3);
@@ -59,7 +61,7 @@ final class ReportExporter
             $headerStyle = new Style(fontBold: true, fontColor: 'FFFFFF', backgroundColor: '0068CC');
 
             $writer->addRow($this->spreadsheetRow(['CRMLAND'], $titleStyle, 28));
-            $writer->addRow($this->spreadsheetRow([$document->type->label()], new Style(fontBold: true, fontSize: 14), 24));
+            $writer->addRow($this->spreadsheetRow([$document->label()], new Style(fontBold: true, fontSize: 14), 24));
             $writer->addRow(Row::fromValues([]));
 
             foreach ($document->metadata() as $label => $value) {
@@ -67,7 +69,7 @@ final class ReportExporter
             }
 
             $writer->addRow(Row::fromValues([]));
-            $writer->addRow($this->spreadsheetRow($document->type->headings(), $headerStyle, 24));
+            $writer->addRow($this->spreadsheetRow($document->headingsList(), $headerStyle, 24));
 
             foreach ($document->rows as $index => $values) {
                 $style = new Style(shouldWrapText: true, backgroundColor: $index % 2 === 0 ? 'F0F6FC' : 'FFFFFF');
@@ -99,7 +101,7 @@ final class ReportExporter
      */
     private function spreadsheetRow(array $values, ?Style $style = null, float $height = 0): Row
     {
-        $cells = array_map(static function (string|int|float $value) use ($style): Cell {
+        $cells = array_map(static function (string|int|float|null $value) use ($style): Cell {
             if (is_string($value)) {
                 return new StringCell($value, $style);
             }
@@ -107,7 +109,7 @@ final class ReportExporter
             return Cell::fromValue($value, is_float($value) ? ($style ?? new Style)->withFormat('#,##0.00') : $style);
         }, $values);
 
-        $height = max($height, 22, ...array_map(static fn (string|int|float $value): float => ceil(mb_strwidth((string) $value) / 40) * 16, $values));
+        $height = max($height, 22, ...array_map(static fn (string|int|float|null $value): float => ceil(mb_strwidth((string) $value) / 40) * 16, $values));
 
         return new Row($cells, $height);
     }
@@ -138,14 +140,14 @@ final class ReportExporter
 
         try {
             fwrite($stream, "\xEF\xBB\xBF");
-            $rows = [['CRMLAND', $document->type->label()]];
+            $rows = [['CRMLAND', $document->label()]];
 
             foreach ($document->metadata() as $label => $value) {
                 $rows[] = [$label, $value];
             }
 
             $rows[] = [];
-            $rows[] = $document->type->headings();
+            $rows[] = $document->headingsList();
             array_push($rows, ...$document->rows);
 
             if ($document->type->note() !== null) {
@@ -160,7 +162,7 @@ final class ReportExporter
         }
     }
 
-    private function safeCsvValue(string|int|float $value): string|int|float
+    private function safeCsvValue(string|int|float|null $value): string|int|float|null
     {
         return is_string($value) && preg_match('/^[\x00-\x20]*[=+@-]/u', $value) === 1
             ? "'".$value

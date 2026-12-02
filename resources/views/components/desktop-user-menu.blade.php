@@ -1,7 +1,3 @@
-@props(['accountItems' => []])
-
-@php($user = auth()->user())
-
 <flux:dropdown position="bottom" align="end">
     <flux:button
         variant="ghost"
@@ -10,8 +6,8 @@
         data-test="global-user-menu-button"
     >
         <span class="crm-user-avatar" aria-hidden="true">
-            @if ($user->avatar)
-                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->avatar) }}" alt="">
+            @if ($avatarUrl)
+                <img src="{{ $avatarUrl }}" alt="">
             @else
                 <span>{{ $user->initials() }}</span>
             @endif

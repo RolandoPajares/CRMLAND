@@ -1,5 +1,3 @@
-@props(['title', 'description', 'icon'])
-
 <section {{ $attributes->class(['crm-profile-card']) }}>
     <header class="crm-profile-card-heading">
         <div class="crm-profile-heading-title">

@@ -6,6 +6,7 @@
 @import './layouts/autenticacion.css';
 @import './layouts/estructura-app.css';
 @import './components/componentes-crm.css';
+@import './components/iconos-bootstrap.css';
 @import './modules/panel.css';
 @import './modules/asistente.css';
 @import './modules/calendario.css';

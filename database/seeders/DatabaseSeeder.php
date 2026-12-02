@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Test User',
                 'username' => 'test',
-                'password' => Hash::make('password'),
+                'password' => Hash::make((string) config('crm.seed_user_password')),
                 'email_verified_at' => now(),
                 'role_id' => $asesorRole?->getKey(),
             ],

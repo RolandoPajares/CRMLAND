@@ -140,16 +140,26 @@
 
     .crm-pipeline-filter-grid {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 0.8rem;
         margin-top: 0.7rem;
     }
 
+    .crm-pipeline-filter-grid > * {
+        min-width: 0;
+    }
+
     .crm-pipeline-date-range {
         display: grid;
+        grid-column: span 2;
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
         align-items: end;
         gap: 0.45rem;
+        min-width: 0;
+    }
+
+    .crm-pipeline-date-range > * {
+        min-width: 0;
     }
 
     .crm-pipeline-date-range > span {
@@ -639,6 +649,10 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
+        .crm-pipeline-date-range {
+            grid-column: span 2;
+        }
+
         .crm-pipeline-board {
             grid-template-columns: repeat(2, minmax(220px, 1fr));
         }
@@ -658,6 +672,10 @@
         .crm-pipeline-filter-top,
         .crm-pipeline-date-range {
             grid-template-columns: 1fr;
+        }
+
+        .crm-pipeline-date-range {
+            grid-column: auto;
         }
 
         .crm-pipeline-date-range > span {

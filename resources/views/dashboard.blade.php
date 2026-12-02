@@ -7,7 +7,7 @@
                 <p class="mt-1 text-sm text-crm-muted">Resumen comercial del dia.</p>
             </div>
             <div class="hidden items-center gap-3 text-sm text-crm-muted sm:flex">
-                <img src="{{ asset('assets/img/logo.png') }}" alt="CRMLAND" class="h-12 w-12 rounded-full bg-white object-contain shadow-sm">
+                <img src="{{ asset('assets/img/crmland-logo.webp') }}" alt="CRMLAND" class="h-12 w-12 rounded-full bg-white object-contain shadow-sm">
                 <span class="font-semibold text-crm-blue">CRMLAND</span>
             </div>
         </section>

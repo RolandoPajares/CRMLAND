@@ -15,10 +15,10 @@
                     name="email"
                     :label="__('Usuario o correo')"
                     :value="old('email')"
-                    type="email"
+                    type="text"
                     required
-                    autocomplete="email"
-                    placeholder="correo@ejemplo.com"
+                    autocomplete="username"
+                    placeholder="correo@ejemplo.com o usuario"
                 />
             </div>
 

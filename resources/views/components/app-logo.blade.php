@@ -1,7 +1,3 @@
-@props([
-    'sidebar' => false,
-])
-
 @if($sidebar)
     <flux:sidebar.brand :name="config('app.name', 'CRMLAND')" {{ $attributes }}>
         <x-slot name="logo" class="crm-brand-mark flex aspect-square size-11 items-center justify-center">
