@@ -1,3 +1,6 @@
+@reference '../app.css';
+@source '../../views/pages/follow-ups';
+
 @layer components {
     .crm-follow-ups-page {
         gap: 1rem;

@@ -1,3 +1,6 @@
+@reference '../app.css';
+@source '../../views/pages/⚡dashboard';
+
 @layer components {
 
     .crm-dashboard-page {

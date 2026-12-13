@@ -20,6 +20,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -475,57 +476,66 @@ new #[Title('Reportes')] class extends Component
             }
         };
 
+        $leadDate = $this->dateExpression('entered_at');
         Lead::query()
             ->visibleFor($user)
             ->whereBetween('entered_at', $range)
-            ->get(['entered_at'])
-            ->each(function (Lead $lead) use ($addEvent): void {
-                $addEvent($lead->entered_at, 'leads');
+            ->selectRaw("{$leadDate} AS event_date, COUNT(*) AS total")
+            ->groupByRaw($leadDate)
+            ->get()
+            ->each(function (object $event) use ($addEvent): void {
+                $addEvent((string) $event->event_date, 'leads', (float) $event->total);
             });
 
+        $propertyDate = $this->dateExpression('created_at');
         Property::query()
             ->visibleFor($user)
             ->whereBetween('created_at', $range)
-            ->get(['created_at'])
-            ->each(function (Property $property) use ($addEvent): void {
-                $addEvent($property->created_at, 'properties');
+            ->selectRaw("{$propertyDate} AS event_date, COUNT(*) AS total")
+            ->groupByRaw($propertyDate)
+            ->get()
+            ->each(function (object $event) use ($addEvent): void {
+                $addEvent((string) $event->event_date, 'properties', (float) $event->total);
             });
 
+        $saleDate = $this->dateExpression('sold_at');
         Sale::query()
             ->visibleFor($user)
             ->whereBetween('sold_at', $range)
             ->whereNot('status', SaleStatus::Cancelled->value)
-            ->get(['sold_at', 'price', 'property_id'])
-            ->each(function (Sale $sale) use ($addEvent): void {
-                $addEvent($sale->sold_at, 'sales');
-                $addEvent($sale->sold_at, 'sales_amount', (float) $sale->price);
-
-                if ($sale->property_id !== null) {
-                    $addEvent($sale->sold_at, 'sold_properties');
-                }
+            ->selectRaw("{$saleDate} AS event_date, COUNT(*) AS total, SUM(price) AS sales_amount, SUM(CASE WHEN property_id IS NOT NULL THEN 1 ELSE 0 END) AS sold_properties")
+            ->groupByRaw($saleDate)
+            ->get()
+            ->each(function (object $event) use ($addEvent): void {
+                $addEvent((string) $event->event_date, 'sales', (float) $event->total);
+                $addEvent((string) $event->event_date, 'sales_amount', (float) $event->sales_amount);
+                $addEvent((string) $event->event_date, 'sold_properties', (float) $event->sold_properties);
             });
 
+        $saleRange = Sale::query()
+            ->whereBetween('sold_at', $range)
+            ->whereNot('status', SaleStatus::Cancelled->value)
+            ->select(['id', 'sold_at']);
+        $commissionDate = $this->dateExpression('timeline_sales.sold_at');
         Commission::query()
             ->visibleFor($user)
-            ->whereHas('sale', function (Builder $query) use ($range): void {
-                $query
-                    ->whereBetween('sold_at', $range)
-                    ->whereNot('status', SaleStatus::Cancelled->value);
-            })
-            ->with('sale')
+            ->joinSub($saleRange, 'timeline_sales', fn ($join) => $join->on('timeline_sales.id', '=', 'commissions.sale_id'))
+            ->selectRaw("{$commissionDate} AS event_date, SUM(commissions.amount) AS total")
+            ->groupByRaw($commissionDate)
             ->get()
-            ->each(function (Commission $commission) use ($addEvent): void {
-                if ($commission->sale?->sold_at !== null) {
-                    $addEvent($commission->sale->sold_at, 'commissions', (float) $commission->amount);
-                }
+            ->each(function (object $event) use ($addEvent): void {
+                $addEvent((string) $event->event_date, 'commissions', (float) $event->total);
             });
 
+        $followUpDate = $this->dateExpression('scheduled_at');
         FollowUp::query()
             ->visibleFor($user)
             ->whereBetween('scheduled_at', $range)
-            ->get(['scheduled_at'])
-            ->each(function (FollowUp $followUp) use ($addEvent): void {
-                $addEvent($followUp->scheduled_at, 'followups');
+            ->selectRaw("{$followUpDate} AS event_date, COUNT(*) AS total")
+            ->groupByRaw($followUpDate)
+            ->get()
+            ->each(function (object $event) use ($addEvent): void {
+                $addEvent((string) $event->event_date, 'followups', (float) $event->total);
             });
 
         return collect(array_values($buckets));
@@ -671,6 +681,13 @@ new #[Title('Reportes')] class extends Component
     private function dateRange(): array
     {
         return [$this->from.' 00:00:00', $this->to.' 23:59:59'];
+    }
+
+    private function dateExpression(string $column): string
+    {
+        return DB::connection()->getDriverName() === 'sqlsrv'
+            ? "CAST({$column} AS DATE)"
+            : "DATE({$column})";
     }
 
     private function earliestReportDate(User $user): CarbonImmutable

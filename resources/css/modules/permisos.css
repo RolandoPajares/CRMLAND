@@ -1,3 +1,6 @@
+@reference '../app.css';
+@source '../../views/pages/permissions';
+
 @layer components {
     .crm-permissions-page {
         display: grid;

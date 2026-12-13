@@ -20,6 +20,12 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(CrmCoreSeeder::class);
 
+        $seedPassword = config('crm.seed_user_password');
+
+        if (! app()->environment(['local', 'testing']) || ! is_string($seedPassword) || $seedPassword === '') {
+            return;
+        }
+
         $asesorRole = Role::query()->where('slug', UserRole::Asesor->value)->first();
 
         User::query()->firstOrCreate(
@@ -27,7 +33,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Test User',
                 'username' => 'test',
-                'password' => Hash::make((string) config('crm.seed_user_password')),
+                'password' => Hash::make($seedPassword),
                 'email_verified_at' => now(),
                 'role_id' => $asesorRole?->getKey(),
             ],

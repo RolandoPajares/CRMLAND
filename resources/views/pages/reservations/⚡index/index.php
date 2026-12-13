@@ -107,7 +107,7 @@ new #[Title('Reservas')] class extends Component
 
     public function updatedFormPropertyId(mixed $value): void
     {
-        $property = Property::query()->find((int) $value);
+        $property = Property::query()->visibleFor(Auth::user())->find((int) $value);
 
         if ($property instanceof Property) {
             $this->form['operation_type'] = $property->operation_type;
@@ -197,16 +197,27 @@ new #[Title('Reservas')] class extends Component
         Gate::authorize('update', $reservation);
 
         DB::transaction(function () use ($reservation): void {
-            $reservation->update(['status' => ReservationStatus::Cancelled->value]);
+            $property = Property::query()
+                ->whereKey($reservation->property_id)
+                ->lockForUpdate()
+                ->first();
+
+            $lockedReservation = Reservation::query()
+                ->whereKey($reservation->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $lockedReservation->update(['status' => ReservationStatus::Cancelled->value]);
 
             $hasActiveReservation = Reservation::query()
-                ->where('property_id', $reservation->property_id)
+                ->where('property_id', $lockedReservation->property_id)
                 ->where('status', ReservationStatus::Active->value)
-                ->whereKeyNot($reservation->id)
+                ->where('expires_at', '>', now())
+                ->whereKeyNot($lockedReservation->getKey())
                 ->exists();
 
-            if (! $hasActiveReservation && $reservation->property?->status === PropertyStatus::Reserved->value) {
-                $reservation->property->update(['status' => PropertyStatus::Available->value]);
+            if (! $hasActiveReservation && $property?->status === PropertyStatus::Reserved->value) {
+                $property->update(['status' => PropertyStatus::Available->value]);
             }
         });
 
@@ -311,7 +322,9 @@ new #[Title('Reservas')] class extends Component
     {
         $leadId = $this->form['lead_id'] ?? null;
 
-        return $leadId ? Lead::query()->find((int) $leadId) : null;
+        return $leadId
+            ? Lead::query()->visibleFor(Auth::user())->find((int) $leadId)
+            : null;
     }
 
     #[Computed]
@@ -320,7 +333,7 @@ new #[Title('Reservas')] class extends Component
         $propertyId = $this->form['property_id'] ?? null;
 
         return $propertyId
-            ? Property::query()->with(['type', 'images'])->find((int) $propertyId)
+            ? Property::query()->visibleFor(Auth::user())->with(['type', 'images'])->find((int) $propertyId)
             : null;
     }
 
@@ -386,7 +399,7 @@ new #[Title('Reservas')] class extends Component
     {
         return collect($this->documents)
             ->map(function (mixed $document) use ($reservation): array {
-                $path = $document->store('reservations/'.$reservation->id, 'public');
+                $path = $document->store('reservations/'.$reservation->id, 'local');
 
                 return [
                     'file_name' => $document->getClientOriginalName(),

@@ -19,7 +19,7 @@
                 <p class="crm-eyebrow">Ruta privada &gt; Propiedades</p>
                 <h2 class="crm-propiedades-h2-01">Mas que propiedades, conectamos personas</h2>
             </div>
-            <img class="crm-propiedades-img-01" src="{{ asset('assets/img/casa.png') }}" alt="">
+            <img class="crm-propiedades-img-01" src="{{ asset('assets/img/casa.jpg') }}" alt="">
         </div>
     </section>
 

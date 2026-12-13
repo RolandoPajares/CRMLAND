@@ -6,6 +6,7 @@ use App\Enums\PropertyStatus;
 use App\Enums\RecordStatus;
 use App\Enums\ReportType;
 use App\Enums\SaleStatus;
+use App\Exceptions\SaleRuleViolation;
 use App\Models\Commission;
 use App\Models\Lead;
 use App\Models\Property;
@@ -159,8 +160,8 @@ new #[Title('Ventas')] class extends Component
                 'commission_percentage' => (float) $validated['commission_percentage'],
                 'notes' => $validated['notes'] ?: null,
             ], Auth::user());
-        } catch (RuntimeException $exception) {
-            $this->addError('form.price', $exception->getMessage());
+        } catch (SaleRuleViolation $exception) {
+            $this->addError($exception->field, $exception->getMessage());
 
             return;
         }

@@ -36,7 +36,7 @@
         background:
             linear-gradient(90deg, rgb(1 24 53 / 12%) 0%, rgb(2 35 71 / 2%) 48%, rgb(5 55 108 / 10%) 100%),
             linear-gradient(0deg, rgb(1 27 60 / 30%), transparent 65%),
-            url('/assets/img/casa.png') center / cover no-repeat,
+            url('/assets/img/casa.jpg') center / cover no-repeat,
             var(--color-crm-navy);
         color: white;
     }
@@ -443,7 +443,7 @@
         .crm-auth-body {
             background:
                 linear-gradient(90deg, rgb(1 24 53 / 72%), rgb(2 35 71 / 48%)),
-                url('/assets/img/casa.png') center / cover no-repeat,
+                url('/assets/img/casa.jpg') center / cover no-repeat,
                 var(--color-crm-navy);
         }
     }

@@ -1,3 +1,6 @@
+@reference '../app.css';
+@source '../../views/pages/users';
+
 @layer components {
     .crm-users-page {
         position: relative;

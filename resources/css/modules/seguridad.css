@@ -1,3 +1,6 @@
+@reference '../app.css';
+@source '../../views/pages/settings';
+
 @layer components {
     .crm-security-page {
         display: grid;

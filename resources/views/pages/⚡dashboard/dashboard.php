@@ -213,25 +213,21 @@ new #[Title('Panel')] class extends Component
         $start = CarbonImmutable::now()->startOfMonth()->subMonths(5);
         $end = CarbonImmutable::now();
 
-        $leadCounts = Lead::query()->visibleFor($user)
-            ->whereBetween('entered_at', [$start, $end])
-            ->get(['entered_at'])
-            ->groupBy(fn (Lead $lead): string => $lead->entered_at->format('Y-m'))
-            ->map->count();
-
-        $reservationCounts = Reservation::query()->visibleFor($user)
-            ->whereNot('status', 'CANCELLED')
-            ->whereBetween('reserved_at', [$start, $end])
-            ->get(['reserved_at'])
-            ->groupBy(fn (Reservation $reservation): string => $reservation->reserved_at->format('Y-m'))
-            ->map->count();
-
-        $saleCounts = Sale::query()->visibleFor($user)
-            ->whereNot('status', SaleStatus::Cancelled->value)
-            ->whereBetween('sold_at', [$start, $end])
-            ->get(['sold_at'])
-            ->groupBy(fn (Sale $sale): string => $sale->sold_at->format('Y-m'))
-            ->map->count();
+        $leadCounts = $this->monthlyCounts(Lead::query()->visibleFor($user), 'entered_at', $start, $end);
+        $reservationCounts = $this->monthlyCounts(
+            Reservation::query()->visibleFor($user),
+            'reserved_at',
+            $start,
+            $end,
+            ReservationStatus::Cancelled->value,
+        );
+        $saleCounts = $this->monthlyCounts(
+            Sale::query()->visibleFor($user),
+            'sold_at',
+            $start,
+            $end,
+            SaleStatus::Cancelled->value,
+        );
 
         return collect(range(0, 5))->map(function (int $index) use ($start, $leadCounts, $reservationCounts, $saleCounts): array {
             $month = $start->addMonths($index);
@@ -244,6 +240,45 @@ new #[Title('Panel')] class extends Component
                 'sales' => (int) $saleCounts->get($key, 0),
             ];
         });
+    }
+
+    /**
+     * Aggregate monthly totals in the database instead of loading every matching row.
+     *
+     * @return Collection<string, int>
+     */
+    private function monthlyCounts(
+        Builder $query,
+        string $dateColumn,
+        CarbonImmutable $start,
+        CarbonImmutable $end,
+        ?string $excludedStatus = null,
+    ): Collection {
+        $selects = [];
+        $bindings = [];
+
+        foreach (range(0, 5) as $index) {
+            $monthStart = $start->addMonths($index)->startOfMonth();
+            $monthEnd = $index === 5 ? $end->addMicrosecond() : $monthStart->addMonth();
+            $selects[] = "SUM(CASE WHEN {$dateColumn} >= ? AND {$dateColumn} < ? THEN 1 ELSE 0 END) AS month_{$index}";
+            $bindings[] = $monthStart;
+            $bindings[] = $monthEnd;
+        }
+
+        $query->whereBetween($dateColumn, [$start, $end]);
+
+        if ($excludedStatus !== null) {
+            $query->whereNot('status', $excludedStatus);
+        }
+
+        $row = $query->selectRaw(implode(', ', $selects), $bindings)->first();
+        $counts = [];
+
+        foreach (range(0, 5) as $index) {
+            $counts[$start->addMonths($index)->format('Y-m')] = (int) ($row->{'month_'.$index} ?? 0);
+        }
+
+        return collect($counts);
     }
 
     /**

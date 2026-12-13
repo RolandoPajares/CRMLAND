@@ -1,3 +1,6 @@
+@reference '../app.css';
+@source '../../views/pages/sales';
+
 @layer components {
     .crm-sales-page {
         position: relative;
