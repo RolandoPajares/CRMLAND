@@ -11,38 +11,20 @@
             <input type="hidden" name="token" value="{{ request()->route('token') }}">
 
             <!-- Email Address -->
-            <flux:input
-                name="email"
-                value="{{ request('email') }}"
-                :label="__('Correo electronico')"
-                type="email"
-                required
-                autocomplete="email"
-            />
+            <flux:input name="email" value="{{ request('email') }}" :label="__('Correo electronico')" type="email"
+                required autocomplete="email" />
 
             <!-- Password -->
-            <flux:input
-                name="password"
-                :label="__('Contrasena')"
-                type="password"
-                required
-                autocomplete="new-password"
+            <flux:input name="password" :label="__('Contrasena')" type="password" required autocomplete="new-password"
                 :placeholder="__('Contrasena')"
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
-                viewable
-            />
+                viewable />
 
             <!-- Confirm Password -->
-            <flux:input
-                name="password_confirmation"
-                :label="__('Confirmar contrasena')"
-                type="password"
-                required
-                autocomplete="new-password"
-                :placeholder="__('Confirmar contrasena')"
+            <flux:input name="password_confirmation" :label="__('Confirmar contrasena')" type="password" required
+                autocomplete="new-password" :placeholder="__('Confirmar contrasena')"
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
-                viewable
-            />
+                viewable />
 
             <div class="flex items-center justify-end">
                 <flux:button type="submit" variant="primary" class="w-full" data-test="reset-password-button">

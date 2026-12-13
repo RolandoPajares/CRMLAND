@@ -9,14 +9,8 @@
             @csrf
 
             <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Correo electronico')"
-                type="email"
-                required
-                autofocus
-                placeholder="correo@ejemplo.com"
-            />
+            <flux:input name="email" :label="__('Correo electronico')" type="email" required autofocus
+                placeholder="correo@ejemplo.com" />
 
             <flux:button variant="primary" type="submit" class="w-full" data-test="email-password-reset-link-button">
                 {{ __('Enviar enlace de recuperacion') }}

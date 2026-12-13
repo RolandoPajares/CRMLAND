@@ -261,7 +261,7 @@ new #[Title('Calendario')] class extends Component
             ->limit(5000)
             ->get();
 
-        $rows = $events->map(fn (FollowUp $event): array => [
+        $rows = $events->map(fn(FollowUp $event): array => [
             $event->scheduled_at?->format('d/m/Y'),
             $event->scheduled_at?->format('H:i'),
             $event->typeLabel(),
@@ -291,7 +291,7 @@ new #[Title('Calendario')] class extends Component
         return match ($this->viewMode) {
             'day' => $from->locale('es')->translatedFormat('l, d \d\e F \d\e Y'),
             'month' => $from->locale('es')->translatedFormat('F \d\e Y'),
-            default => $from->format('d').' - '.$to->format('d').' '.$to->locale('es')->translatedFormat('F \d\e Y'),
+            default => $from->format('d') . ' - ' . $to->format('d') . ' ' . $to->locale('es')->translatedFormat('F \d\e Y'),
         };
     }
 
@@ -311,7 +311,7 @@ new #[Title('Calendario')] class extends Component
             ['label' => 'Visitas programadas', 'value' => (clone $query)->where('type', FollowUpType::Visit->value)->where('status', FollowUpStatus::Pending->value)->where('scheduled_at', '>=', $today)->count(), 'detail' => 'próximas', 'icon' => 'bi-house-check', 'tone' => 'cyan'],
             ['label' => 'Seguimientos pendientes', 'value' => $pending, 'detail' => 'requieren atención', 'icon' => 'bi-clipboard-check', 'tone' => 'red'],
             ['label' => 'Reuniones', 'value' => (clone $periodQuery)->where('type', FollowUpType::Meeting->value)->count(), 'detail' => 'en el periodo', 'icon' => 'bi-people', 'tone' => 'violet'],
-            ['label' => 'Cumplimiento', 'value' => ($closed + $pending) > 0 ? (int) round(($closed / ($closed + $pending)) * 100).'%' : '0%', 'detail' => 'eventos cerrados', 'icon' => 'bi-graph-up-arrow', 'tone' => 'green'],
+            ['label' => 'Cumplimiento', 'value' => ($closed + $pending) > 0 ? (int) round(($closed / ($closed + $pending)) * 100) . '%' : '0%', 'detail' => 'eventos cerrados', 'icon' => 'bi-graph-up-arrow', 'tone' => 'green'],
         ];
     }
 
@@ -351,7 +351,7 @@ new #[Title('Calendario')] class extends Component
     #[Computed]
     public function eventsByDay(): array
     {
-        return $this->calendarEvents->groupBy(fn (FollowUp $event): string => $event->scheduled_at->toDateString())->all();
+        return $this->calendarEvents->groupBy(fn(FollowUp $event): string => $event->scheduled_at->toDateString())->all();
     }
 
     #[Computed]
@@ -425,10 +425,10 @@ new #[Title('Calendario')] class extends Component
 
         return User::query()
             ->where('status', RecordStatus::Active->value)
-            ->when($user->isSupervisor(), fn (Builder $query) => $query->where(function (Builder $teamQuery) use ($user): void {
+            ->when($user->isSupervisor(), fn(Builder $query) => $query->where(function (Builder $teamQuery) use ($user): void {
                 $teamQuery->whereKey($user->id)->orWhere('supervisor_user_id', $user->id);
             }))
-            ->when($user->isAsesor(), fn (Builder $query) => $query->whereKey($user->id))
+            ->when($user->isAsesor(), fn(Builder $query) => $query->whereKey($user->id))
             ->orderBy('name')
             ->get(['id', 'name']);
     }
@@ -492,7 +492,7 @@ new #[Title('Calendario')] class extends Component
 
     public function eventStyle(FollowUp $event): string
     {
-        return 'top: '.$this->eventTop($event).'px; min-height: '.$this->eventHeight($event).'px;';
+        return 'top: ' . $this->eventTop($event) . 'px; min-height: ' . $this->eventHeight($event) . 'px;';
     }
 
     public function formatEventDate(?Carbon $date): string
@@ -502,11 +502,11 @@ new #[Title('Calendario')] class extends Component
         }
 
         if ($date->isToday()) {
-            return 'Hoy '.$date->format('H:i');
+            return 'Hoy ' . $date->format('H:i');
         }
 
         if ($date->isTomorrow()) {
-            return 'Mañana '.$date->format('H:i');
+            return 'Mañana ' . $date->format('H:i');
         }
 
         return $date->format('d/m H:i');
@@ -516,22 +516,22 @@ new #[Title('Calendario')] class extends Component
     {
         return FollowUp::query()
             ->visibleFor(Auth::user())
-            ->whereHas('lead', fn (Builder $query) => $query->visibleFor(Auth::user())->where('status', RecordStatus::Active->value));
+            ->whereHas('lead', fn(Builder $query) => $query->visibleFor(Auth::user())->where('status', RecordStatus::Active->value));
     }
 
     private function filteredEventsQuery(): Builder
     {
         return $this->baseFollowUpsQuery()
             ->whereBetween('scheduled_at', [$this->filterRangeStart(), $this->filterRangeEnd()])
-            ->when($this->status !== '', fn (Builder $query) => $query->where('status', $this->status))
-            ->when($this->assignedUser !== '', fn (Builder $query) => $query->where('assigned_user_id', (int) $this->assignedUser))
-            ->when($this->type !== '', fn (Builder $query) => $query->where('type', $this->type))
+            ->when($this->status !== '', fn(Builder $query) => $query->where('status', $this->status))
+            ->when($this->assignedUser !== '', fn(Builder $query) => $query->where('assigned_user_id', (int) $this->assignedUser))
+            ->when($this->type !== '', fn(Builder $query) => $query->where('type', $this->type))
             ->when(trim($this->search) !== '', function (Builder $query): void {
                 $search = trim($this->search);
                 $query->whereHas('lead', function (Builder $leadQuery) use ($search): void {
-                    $leadQuery->where('full_name', 'like', '%'.$search.'%')
-                        ->orWhere('phone', 'like', '%'.$search.'%')
-                        ->orWhere('email', 'like', '%'.$search.'%');
+                    $leadQuery->where('full_name', 'like', '%' . $search . '%')
+                        ->orWhere('phone', 'like', '%' . $search . '%')
+                        ->orWhere('email', 'like', '%' . $search . '%');
                 });
             });
     }

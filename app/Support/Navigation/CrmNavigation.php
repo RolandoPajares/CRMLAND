@@ -26,8 +26,8 @@ final class CrmNavigation
         }
 
         return collect($account['children'])
-            ->filter(fn (mixed $section): bool => is_array($section) && is_array($section['items'] ?? null))
-            ->flatMap(fn (array $section): array => $section['items'])
+            ->filter(fn(mixed $section): bool => is_array($section) && is_array($section['items'] ?? null))
+            ->flatMap(fn(array $section): array => $section['items'])
             ->values()
             ->all();
     }
@@ -45,8 +45,8 @@ final class CrmNavigation
             ->mapWithKeys(function (NavigationItem $group) use ($user): array {
                 $children = $group->children->sortBy('sort_order')->map(function (NavigationItem $section) use ($user): ?array {
                     $items = $section->children->sortBy('sort_order')
-                        ->filter(fn (NavigationItem $item): bool => $this->isVisible($item, $user))
-                        ->map(fn (NavigationItem $item): array => [
+                        ->filter(fn(NavigationItem $item): bool => $this->isVisible($item, $user))
+                        ->map(fn(NavigationItem $item): array => [
                             'label' => $item->label,
                             'icon' => $item->icon,
                             'route_name' => $item->route_name,

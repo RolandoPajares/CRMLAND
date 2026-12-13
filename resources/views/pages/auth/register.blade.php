@@ -8,51 +8,24 @@
         <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
             @csrf
             <!-- Name -->
-            <flux:input
-                name="name"
-                :label="__('Nombre')"
-                :value="old('name')"
-                type="text"
-                required
-                autofocus
-                autocomplete="name"
-                :placeholder="__('Nombre completo')"
-            />
+            <flux:input name="name" :label="__('Nombre')" :value="old('name')" type="text" required autofocus
+                autocomplete="name" :placeholder="__('Nombre completo')" />
 
             <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Correo electronico')"
-                :value="old('email')"
-                type="email"
-                required
-                autocomplete="email"
-                placeholder="correo@ejemplo.com"
-            />
+            <flux:input name="email" :label="__('Correo electronico')" :value="old('email')" type="email" required
+                autocomplete="email" placeholder="correo@ejemplo.com" />
 
             <!-- Password -->
-            <flux:input
-                name="password"
-                :label="__('Contrasena')"
-                type="password"
-                required
-                autocomplete="new-password"
+            <flux:input name="password" :label="__('Contrasena')" type="password" required autocomplete="new-password"
                 :placeholder="__('Contrasena')"
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
-                viewable
-            />
+                viewable />
 
             <!-- Confirm Password -->
-            <flux:input
-                name="password_confirmation"
-                :label="__('Confirmar contrasena')"
-                type="password"
-                required
-                autocomplete="new-password"
-                :placeholder="__('Confirmar contrasena')"
+            <flux:input name="password_confirmation" :label="__('Confirmar contrasena')" type="password" required
+                autocomplete="new-password" :placeholder="__('Confirmar contrasena')"
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
-                viewable
-            />
+                viewable />
 
             <div class="flex items-center justify-end">
                 <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">
