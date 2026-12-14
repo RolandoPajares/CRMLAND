@@ -1,3 +1,4 @@
+!
 <x-layouts::auth :title="__('Confirmar contrasena')">
     <div class="flex flex-col gap-6">
         <x-auth-header

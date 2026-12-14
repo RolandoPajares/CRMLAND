@@ -1,10 +1,9 @@
+
+
+
 <flux:dropdown position="bottom" align="end">
-    <flux:button
-        variant="ghost"
-        class="crm-user-trigger"
-        aria-label="Abrir menú de usuario"
-        data-test="global-user-menu-button"
-    >
+    <flux:button variant="ghost" class="crm-user-trigger" aria-label="Abrir menú de usuario"
+        data-test="global-user-menu-button">
         <span class="crm-user-avatar" aria-hidden="true">
             @if ($avatarUrl)
                 <img src="{{ $avatarUrl }}" alt="">
@@ -40,13 +39,8 @@
 
         <form method="POST" action="{{ route('logout') }}" class="w-full">
             @csrf
-            <flux:menu.item
-                as="button"
-                type="submit"
-                icon="arrow-right-start-on-rectangle"
-                class="w-full cursor-pointer"
-                data-test="logout-button"
-            >
+            <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle"
+                class="w-full cursor-pointer" data-test="logout-button">
                 Cerrar sesión
             </flux:menu.item>
         </form>

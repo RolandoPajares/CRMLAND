@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\LeadSource;
-use App\Models\LeadStatus;
 use App\Models\NavigationItem;
 use App\Models\Permission;
 use App\Models\PropertyType;
@@ -21,6 +20,7 @@ class CrmCoreSeeder extends Seeder
 
         $this->syncRolePermissions($roles, $permissions);
         $this->seedLeadCatalogs();
+        $this->call(LeadPipelineStageSeeder::class);
         $this->seedPropertyCatalogs();
         $this->seedNavigation();
     }
@@ -197,25 +197,6 @@ class CrmCoreSeeder extends Seeder
             );
         }
 
-        foreach ([
-            ['new', 'Nuevo', '#38bdf8', 1],
-            ['contacted', 'Contactado', '#34d399', 2],
-            ['follow_up', 'En seguimiento', '#fbbf24', 3],
-            ['appointment', 'Cita programada', '#a78bfa', 4],
-            ['negotiation', 'Negociacion', '#fb923c', 5],
-            ['closed_won', 'Cerrado / Ganado', '#22c55e', 6],
-            ['lost', 'Perdido', '#f87171', 7],
-        ] as [$slug, $name, $color, $sortOrder]) {
-            LeadStatus::query()->updateOrCreate(
-                ['slug' => $slug],
-                [
-                    'name' => $name,
-                    'color' => $color,
-                    'sort_order' => $sortOrder,
-                    'status' => UserStatus::Active->value,
-                ],
-            );
-        }
     }
 
     private function seedNavigation(): void

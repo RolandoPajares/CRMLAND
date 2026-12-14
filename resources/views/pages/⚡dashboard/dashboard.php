@@ -2,6 +2,7 @@
 
 use App\Enums\CommissionStatus;
 use App\Enums\FollowUpStatus;
+use App\Enums\ReservationStatus;
 use App\Enums\SaleStatus;
 use App\Enums\UserRole;
 use App\Models\Commission;

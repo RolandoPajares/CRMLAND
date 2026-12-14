@@ -5,81 +5,140 @@
         flex: 0 0 auto;
         line-height: 1;
         vertical-align: -0.125em;
-        transition: color 160ms ease, transform 160ms ease;
+        transition:
+            color 160ms ease,
+            transform 160ms ease;
     }
 
     .crm-page-header .bi,
     .crm-section-heading .bi,
     .crm-card h2 > .bi,
     .crm-card h3 > .bi {
-        margin-right: .35rem;
+        margin-right: 0.35rem;
         color: var(--crm-icon-color, var(--color-crm-blue));
     }
 
     /* Color semántico y amable por familia de acción */
-    .bi-people, .bi-people-fill, .bi-person, .bi-person-fill,
-    .bi-person-circle, .bi-person-plus, .bi-person-gear, .bi-person-vcard,
-    .bi-person-check, .bi-person-exclamation, .bi-person-x {
+    .bi-people,
+    .bi-people-fill,
+    .bi-person,
+    .bi-person-fill,
+    .bi-person-circle,
+    .bi-person-plus,
+    .bi-person-gear,
+    .bi-person-vcard,
+    .bi-person-check,
+    .bi-person-exclamation,
+    .bi-person-x {
         --crm-icon-color: #7c5ce6;
         color: var(--crm-icon-color);
     }
 
-    .bi-house, .bi-house-door, .bi-building, .bi-buildings, .bi-geo-alt,
-    .bi-image, .bi-images, .bi-map, .bi-pin-map {
+    .bi-house,
+    .bi-house-door,
+    .bi-building,
+    .bi-buildings,
+    .bi-geo-alt,
+    .bi-image,
+    .bi-images,
+    .bi-map,
+    .bi-pin-map {
         --crm-icon-color: #1689df;
         color: var(--crm-icon-color);
     }
 
-    .bi-calendar, .bi-calendar3, .bi-calendar-check, .bi-calendar-event,
-    .bi-calendar-days, .bi-clock, .bi-clock-history, .bi-stopwatch,
+    .bi-calendar,
+    .bi-calendar3,
+    .bi-calendar-check,
+    .bi-calendar-event,
+    .bi-calendar-days,
+    .bi-clock,
+    .bi-clock-history,
+    .bi-stopwatch,
     .bi-alarm {
         --crm-icon-color: #08a6b7;
         color: var(--crm-icon-color);
     }
 
-    .bi-cash, .bi-cash-stack, .bi-wallet, .bi-wallet2, .bi-percent,
-    .bi-graph-up, .bi-bar-chart, .bi-bar-chart-line {
+    .bi-cash,
+    .bi-cash-stack,
+    .bi-wallet,
+    .bi-wallet2,
+    .bi-percent,
+    .bi-graph-up,
+    .bi-bar-chart,
+    .bi-bar-chart-line {
         --crm-icon-color: #159a69;
         color: var(--crm-icon-color);
     }
 
-    .bi-shield, .bi-shield-check, .bi-shield-lock, .bi-lock,
-    .bi-lock-fill, .bi-key, .bi-gear, .bi-sliders {
+    .bi-shield,
+    .bi-shield-check,
+    .bi-shield-lock,
+    .bi-lock,
+    .bi-lock-fill,
+    .bi-key,
+    .bi-gear,
+    .bi-sliders {
         --crm-icon-color: #f08a3c;
         color: var(--crm-icon-color);
     }
 
-    .bi-bell, .bi-bell-fill, .bi-bookmark-star, .bi-stars,
-    .bi-lightning-charge, .bi-lightning-charge-fill {
+    .bi-bell,
+    .bi-bell-fill,
+    .bi-bookmark-star,
+    .bi-stars,
+    .bi-lightning-charge,
+    .bi-lightning-charge-fill {
         --crm-icon-color: #e9a62b;
         color: var(--crm-icon-color);
     }
 
-    .bi-check, .bi-check2, .bi-check-circle, .bi-check-circle-fill,
-    .bi-check2-circle, .bi-check2-square {
+    .bi-check,
+    .bi-check2,
+    .bi-check-circle,
+    .bi-check-circle-fill,
+    .bi-check2-circle,
+    .bi-check2-square {
         --crm-icon-color: #159a69;
         color: var(--crm-icon-color);
     }
 
-    .bi-exclamation, .bi-exclamation-circle, .bi-exclamation-triangle,
-    .bi-x-circle, .bi-x-circle-fill, .bi-trash, .bi-archive {
+    .bi-exclamation,
+    .bi-exclamation-circle,
+    .bi-exclamation-triangle,
+    .bi-x-circle,
+    .bi-x-circle-fill,
+    .bi-trash,
+    .bi-archive {
         --crm-icon-color: #e05268;
         color: var(--crm-icon-color);
     }
 
-    .bi-search, .bi-funnel, .bi-filter, .bi-arrow-repeat,
-    .bi-arrow-path, .bi-arrow-right, .bi-arrow-left, .bi-chevron-right,
-    .bi-chevron-left, .bi-chevron-down, .bi-chevron-up, .bi-three-dots,
+    .bi-search,
+    .bi-funnel,
+    .bi-filter,
+    .bi-arrow-repeat,
+    .bi-arrow-path,
+    .bi-arrow-right,
+    .bi-arrow-left,
+    .bi-chevron-right,
+    .bi-chevron-left,
+    .bi-chevron-down,
+    .bi-chevron-up,
+    .bi-three-dots,
     .bi-three-dots-vertical {
         --crm-icon-color: #4c78a8;
         color: var(--crm-icon-color);
     }
 
     /* Los iconos dentro de botones heredan el contraste del botón. */
-    button .bi, a .bi, [role='button'] .bi,
+    button .bi,
+    a .bi,
+    [role="button"] .bi,
     [data-flux-button] .bi,
     [data-flux-button] [data-flux-icon] {
-        margin-right: .3rem;
+        margin-right: 0.3rem;
     }
 
     button:has(> .bi:only-child) .bi,
@@ -87,12 +146,26 @@
         margin-right: 0;
     }
 
-    .crm-sidebar .bi { color: currentColor; }
+    .crm-sidebar .bi {
+        color: currentColor;
+    }
     .crm-sidebar [data-current] .bi,
-    .crm-sidebar [aria-current='page'] .bi { color: var(--color-crm-blue); }
+    .crm-sidebar [aria-current="page"] .bi {
+        color: var(--color-crm-blue);
+    }
 
-    .crm-header-ai .bi { color: #e9a62b; }
-    .crm-header-icon-link .bi { color: #4c78a8; }
-    .crm-header-icon-link:hover .bi { transform: translateY(-1px); }
-    .crm-empty > .bi, .crm-notifications-empty .bi { font-size: 2rem; margin-bottom: .5rem; }
+    .crm-header-ai .bi {
+        color: #e9a62b;
+    }
+    .crm-header-icon-link .bi {
+        color: #4c78a8;
+    }
+    .crm-header-icon-link:hover .bi {
+        transform: translateY(-1px);
+    }
+    .crm-empty > .bi,
+    .crm-notifications-empty .bi {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
 }

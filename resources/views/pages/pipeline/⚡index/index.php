@@ -125,6 +125,39 @@ new #[Title('Pipeline')] class extends Component
             ->get();
     }
 
+    /**
+     * @return array<int, array{key: string, label: string, icon: string, tone: string, count: int}>
+     */
+    #[Computed]
+    public function funnelStages(): array
+    {
+        $leadQuery = $this->filteredLeadsQuery();
+        $stages = [
+            ['key' => 'new', 'label' => 'Prospectos nuevos', 'slugs' => ['new'], 'icon' => 'bi-person-plus-fill', 'tone' => 'blue'],
+            ['key' => 'contacted', 'label' => 'Clientes contactados', 'slugs' => ['contacted'], 'icon' => 'bi-telephone-fill', 'tone' => 'cyan'],
+            ['key' => 'qualified', 'label' => 'Cliente cualificado', 'slugs' => ['follow_up', 'qualified'], 'icon' => 'bi-patch-check-fill', 'tone' => 'teal'],
+            ['key' => 'appointment', 'label' => 'Reunión agendada', 'slugs' => ['appointment'], 'icon' => 'bi-calendar-event-fill', 'tone' => 'violet'],
+            ['key' => 'meeting_completed', 'label' => 'Reunión concretada', 'slugs' => ['meeting_completed'], 'icon' => 'bi-camera-video-fill', 'tone' => 'purple'],
+            ['key' => 'separation_paid', 'label' => 'Separación pagada', 'slugs' => ['separation_paid'], 'icon' => 'bi-cash-coin', 'tone' => 'amber'],
+            ['key' => 'negotiation', 'label' => 'Negociaciones activas', 'slugs' => ['negotiation'], 'icon' => 'bi-chat-left-dots-fill', 'tone' => 'orange'],
+            ['key' => 'closed_won', 'label' => 'Ventas cerradas', 'slugs' => ['closed_won'], 'icon' => 'bi-trophy-fill', 'tone' => 'green'],
+            ['key' => 'lost', 'label' => 'Venta perdida', 'slugs' => ['lost'], 'icon' => 'bi-x-circle-fill', 'tone' => 'red'],
+        ];
+
+        return collect($stages)
+            ->map(function (array $stage) use ($leadQuery): array {
+                $slugs = $stage['slugs'];
+                unset($stage['slugs']);
+
+                $stage['count'] = (clone $leadQuery)
+                    ->whereHas('pipelineStatus', fn (Builder $query) => $query->whereIn('slug', $slugs))
+                    ->count();
+
+                return $stage;
+            })
+            ->all();
+    }
+
     #[Computed]
     public function sources(): Collection
     {
@@ -314,6 +347,6 @@ new #[Title('Pipeline')] class extends Component
 
     private function resetComputedState(): void
     {
-        unset($this->leads, $this->pipelineStats, $this->recentActivities, $this->alerts);
+        unset($this->leads, $this->funnelStages, $this->pipelineStats, $this->recentActivities, $this->alerts);
     }
 };
