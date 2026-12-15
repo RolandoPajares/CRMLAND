@@ -1,5 +1,4 @@
 @layer components {
-
     .crm-brand-mark {
         background: white;
         border-radius: 999px;
@@ -12,7 +11,8 @@
         grid-template-columns: minmax(0, 1.4fr) minmax(22rem, 0.9fr);
         gap: clamp(1rem, 3vw, 2.75rem);
         min-height: 100svh;
-        padding: clamp(2rem, 4.7vw, 3.4rem) clamp(1.5rem, 5.65vw, 4rem) clamp(2rem, 4vw, 3rem) clamp(1.5rem, 6.25vw, 4.5rem);
+        padding: clamp(2rem, 4.7vw, 3.4rem) clamp(1.5rem, 5.65vw, 4rem)
+            clamp(2rem, 4vw, 3rem) clamp(1.5rem, 6.25vw, 4.5rem);
     }
 
     .crm-auth-aside {
@@ -34,9 +34,14 @@
     .crm-auth-body {
         min-height: 100svh;
         background:
-            linear-gradient(90deg, rgb(1 24 53 / 12%) 0%, rgb(2 35 71 / 2%) 48%, rgb(5 55 108 / 10%) 100%),
+            linear-gradient(
+                90deg,
+                rgb(1 24 53 / 12%) 0%,
+                rgb(2 35 71 / 2%) 48%,
+                rgb(5 55 108 / 10%) 100%
+            ),
             linear-gradient(0deg, rgb(1 27 60 / 30%), transparent 65%),
-            url('/assets/img/casa.png') center / cover no-repeat,
+            url("/assets/img/casa.jpg") center / cover no-repeat,
             var(--color-crm-navy);
         color: white;
     }
@@ -286,11 +291,11 @@
         padding-left: 3.4rem !important;
     }
 
-    .crm-auth-surface button[aria-label='Toggle password visibility'] {
+    .crm-auth-surface button[aria-label="Toggle password visibility"] {
         color: #086fca !important;
     }
 
-    .crm-auth-surface button[aria-label='Toggle password visibility']:hover {
+    .crm-auth-surface button[aria-label="Toggle password visibility"]:hover {
         color: #034c96 !important;
         background: rgb(8 111 202 / 10%) !important;
     }
@@ -443,7 +448,7 @@
         .crm-auth-body {
             background:
                 linear-gradient(90deg, rgb(1 24 53 / 72%), rgb(2 35 71 / 48%)),
-                url('/assets/img/casa.png') center / cover no-repeat,
+                url("/assets/img/casa.jpg") center / cover no-repeat,
                 var(--color-crm-navy);
         }
     }

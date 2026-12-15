@@ -11,15 +11,8 @@
             <!-- Email Address -->
             <div class="crm-auth-input">
                 <i class="bi bi-person crm-auth-input-icon" aria-hidden="true"></i>
-                <flux:input
-                    name="email"
-                    :label="__('Usuario o correo')"
-                    :value="old('email')"
-                    type="email"
-                    required
-                    autocomplete="email"
-                    placeholder="correo@ejemplo.com"
-                />
+                <flux:input name="email" :label="__('Usuario o correo')" :value="old('email')" type="text" required
+                    autocomplete="username" placeholder="correo@ejemplo.com o usuario" />
             </div>
 
             <!-- Password -->
@@ -29,14 +22,8 @@
                 </div>
                 <div class="crm-auth-input">
                     <i class="bi bi-lock crm-auth-input-icon" aria-hidden="true"></i>
-                    <flux:input
-                        name="password"
-                        type="password"
-                        required
-                        autocomplete="current-password"
-                        :placeholder="__('Contraseña')"
-                        viewable
-                    />
+                    <flux:input name="password" type="password" required autocomplete="current-password"
+                        :placeholder="__('Contraseña')" viewable />
                 </div>
             </div>
 

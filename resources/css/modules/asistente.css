@@ -1,3 +1,6 @@
+@reference '../app.css';
+@source '../../views/pages/⚡assistant';
+
 @layer components {
     .crm-assistant-page {
         display: grid;

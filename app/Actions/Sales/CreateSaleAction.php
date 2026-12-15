@@ -6,6 +6,7 @@ use App\Enums\CommissionStatus;
 use App\Enums\PropertyStatus;
 use App\Enums\ReservationStatus;
 use App\Enums\SaleStatus;
+use App\Exceptions\SaleRuleViolation;
 use App\Models\Commission;
 use App\Models\Lead;
 use App\Models\LeadActivity;
@@ -30,11 +31,24 @@ class CreateSaleAction
             $price = (float) ($data['price'] ?? $property->price ?? 0);
 
             if ($price <= 0) {
-                throw new \RuntimeException('La venta requiere un precio mayor a cero.');
+                throw new SaleRuleViolation('form.price', 'La venta requiere un precio mayor a cero.');
             }
 
             if ($property instanceof Property && $property->status === PropertyStatus::Sold->value) {
-                throw new \RuntimeException('La propiedad ya fue vendida.');
+                throw new SaleRuleViolation('form.property_id', 'La propiedad ya fue vendida.');
+            }
+
+            if ($property instanceof Property) {
+                $activeReservation = Reservation::query()
+                    ->where('property_id', $property->getKey())
+                    ->where('status', ReservationStatus::Active->value)
+                    ->where('expires_at', '>', now())
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($activeReservation !== null && (int) $activeReservation->lead_id !== (int) $lead->getKey()) {
+                    throw new SaleRuleViolation('form.property_id', 'La propiedad está reservada para otro lead.');
+                }
             }
 
             if ($property instanceof Property && Sale::query()
@@ -43,7 +57,7 @@ class CreateSaleAction
                 ->whereNull('deleted_at')
                 ->lockForUpdate()
                 ->exists()) {
-                throw new \RuntimeException('La propiedad ya tiene una venta activa.');
+                throw new SaleRuleViolation('form.property_id', 'La propiedad ya tiene una venta activa.');
             }
 
             /** @var Sale $sale */

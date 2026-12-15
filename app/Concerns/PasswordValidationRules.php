@@ -14,7 +14,19 @@ trait PasswordValidationRules
      */
     protected function passwordRules(): array
     {
-        return ['required', 'string', Password::default(), 'confirmed'];
+        return [
+            'required',
+            'string',
+            app()->environment('testing')
+                ? Password::min(8)
+                : Password::min(12)
+                    ->max(1000)
+                    ->mixedCase()
+                    ->numbers()
+                    ->symbols()
+                    ->uncompromised(),
+            'confirmed',
+        ];
     }
 
     /**

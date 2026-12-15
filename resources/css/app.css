@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 @import '../../vendor/livewire/flux/dist/flux.css';
 @import 'bootstrap-icons/font/bootstrap-icons.css';
 @import './base/variables.css';
@@ -6,27 +6,12 @@
 @import './layouts/autenticacion.css';
 @import './layouts/estructura-app.css';
 @import './components/componentes-crm.css';
-@import './modules/panel.css';
-@import './modules/asistente.css';
-@import './modules/calendario.css';
-@import './modules/comisiones.css';
-@import './modules/configuracion.css';
-@import './modules/leads.css';
-@import './modules/notificaciones.css';
-@import './modules/permisos.css';
-@import './modules/pipeline.css';
-@import './modules/perfil.css';
-@import './modules/propiedades.css';
-@import './modules/reportes.css';
-@import './modules/reservas.css';
-@import './modules/roles.css';
-@import './modules/seguridad.css';
-@import './modules/seguimientos.css';
-@import './modules/ventas.css';
-@import './modules/usuarios.css';
-@import './modules/preferencias.css';
+@import './components/iconos-bootstrap.css';
 
-@source '../views';
+@source '../views/layouts';
+@source '../views/partials';
+@source '../views/components';
+@source '../views/pages/auth';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
 @source '../../vendor/livewire/flux/stubs/**/*.blade.php';

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - develop
   pull_request:
 
 permissions:
@@ -22,17 +23,45 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
-          php-version: '8.5'
+          php-version: '8.4'
+          extensions: dom, fileinfo, mbstring, pdo_mysql, pdo_sqlite, zip
           tools: composer:v2
           coverage: none
 
       - name: Setup Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: '22'
+          node-version-file: '.node-version'
+          cache: npm
 
-      - name: Setup Application
-        run: composer setup
+      - name: Pin npm
+        run: |
+          npm install --global npm@12.2.0 --no-audit --no-fund
+          test "$(npm --version)" = "12.2.0"
 
-      - name: Run CI Checks
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --optimize-autoloader
+
+      - name: Create ephemeral test key
+        run: php artisan key:generate --force
+
+      - name: Install frontend dependencies
+        run: npm ci --include=dev --no-audit --no-fund --engine-strict
+
+      - name: Audit dependencies
+        run: |
+          npm audit --include=dev
+          npm audit --omit=dev
+          composer audit --locked
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Validate production bootstrap and routes
+        run: |
+          php artisan route:list --except-vendor --json > /dev/null
+          APP_ENV=production APP_DEBUG=false php artisan optimize
+          php artisan optimize:clear
+
+      - name: Run tests and static analysis
         run: composer ci:check

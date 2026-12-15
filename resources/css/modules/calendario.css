@@ -1,3 +1,6 @@
+@reference '../app.css';
+@source '../../views/pages/calendar';
+
 @layer components {
     .crm-calendar-page {
         gap: 1rem;

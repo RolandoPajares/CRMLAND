@@ -16,6 +16,7 @@ use App\Policies\PropertyPolicy;
 use App\Policies\ReservationPolicy;
 use App\Policies\SalePolicy;
 use App\View\Composers\AppSidebarComposer;
+use App\View\Composers\AuthSplitComposer;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
@@ -42,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         View::composer('*', AppSidebarComposer::class);
+        View::composer('layouts.auth.split', AuthSplitComposer::class);
     }
 
     /**
@@ -75,14 +77,13 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
-        Password::defaults(fn (): ?Password => app()->isProduction()
-            ? Password::min(12)
+        Password::defaults(fn (): Password => app()->environment('testing')
+            ? Password::min(8)
+            : Password::min(12)
+                ->max(1000)
                 ->mixedCase()
-                ->letters()
                 ->numbers()
                 ->symbols()
-                ->uncompromised()
-            : null,
-        );
+                ->uncompromised());
     }
 }

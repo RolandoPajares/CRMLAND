@@ -1,3 +1,5 @@
+@reference '../app.css';
+@source '../../views/pages/settings';
 
 @layer components {
     .crm-configuracion-div-01 {

@@ -1,3 +1,6 @@
+@reference '../app.css';
+@source '../../views/pages/reservations';
+
 @layer components {
     .crm-reservations-page {
         background: var(--color-crm-bg);

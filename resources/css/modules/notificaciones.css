@@ -1,3 +1,6 @@
+@reference '../app.css';
+@source '../../views/pages/notifications';
+
 @layer components {
     .crm-notifications-page {
         position: relative;

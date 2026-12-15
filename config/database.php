@@ -3,6 +3,9 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+$configuredConnection = env('DB_CONNECTION', 'mysql');
+$supportedConnections = ['mysql', 'mariadb', 'sqlite', 'pgsql', 'sqlsrv'];
+
 return [
 
     /*
@@ -17,7 +20,9 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'mysql'),
+    'default' => env('APP_ENV') === 'testing'
+        ? 'sqlite'
+        : (in_array($configuredConnection, $supportedConnections, true) ? $configuredConnection : 'mysql'),
 
     /*
     |--------------------------------------------------------------------------
@@ -34,8 +39,8 @@ return [
 
         'sqlite' => [
             'driver' => 'sqlite',
-            'url' => env('DB_URL'),
-            'database' => env('DB_DATABASE', database_path('database.sqlite')),
+            'url' => null,
+            'database' => env('APP_ENV') === 'testing' ? ':memory:' : env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
             'busy_timeout' => null,
@@ -46,7 +51,9 @@ return [
 
         'mysql' => [
             'driver' => 'mysql',
-            'url' => env('DB_URL'),
+            // Keep the explicit host settings authoritative. DB_URL may be
+            // injected by a local tool using a non-Laravel JDBC scheme.
+            'url' => null,
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
             'database' => env('DB_DATABASE', 'laravel'),
@@ -66,7 +73,9 @@ return [
 
         'mariadb' => [
             'driver' => 'mariadb',
-            'url' => env('DB_URL'),
+            // Use the explicit MariaDB settings below. An inherited DB_URL can
+            // contain a JDBC URL, which Laravel cannot use as a database driver.
+            'url' => null,
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
             'database' => env('DB_DATABASE', 'laravel'),

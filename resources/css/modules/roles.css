@@ -1,3 +1,6 @@
+@reference '../app.css';
+@source '../../views/pages/roles';
+
 @layer components {
     .crm-roles-page { position: relative; display: grid; gap: 1rem; padding: 1rem; background: linear-gradient(145deg, #eff7fb 0%, #e8f1f7 100%); }
     .crm-roles-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.2rem 1.45rem; border-color: #d2e1ed; box-shadow: 0 10px 24px rgb(25 75 112 / 7%); }

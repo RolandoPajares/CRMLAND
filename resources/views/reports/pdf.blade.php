@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>{{ $document->type->label() }} | CRMLAND</title>
+    <title>{{ $document->label() }} | CRMLAND</title>
     <style>
         @page { margin: 38px 36px 50px; }
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 10px; line-height: 1.5; color: #152b45; }
@@ -29,7 +29,7 @@
 <body>
     <header>
         <div class="brand">CRMLAND</div>
-        <h1>{{ $document->type->label() }}</h1>
+        <h1>{{ $document->label() }}</h1>
     </header>
     <div class="metadata">
         @foreach ($document->metadata() as $label => $value)
@@ -39,7 +39,7 @@
     <table>
         <thead>
             <tr>
-                @foreach ($document->type->headings() as $heading)
+                @foreach ($document->headingsList() as $heading)
                     <th>{{ $heading }}</th>
                 @endforeach
             </tr>
@@ -52,13 +52,13 @@
                     @endforeach
                 </tr>
             @empty
-                <tr><td class="empty" colspan="{{ count($document->type->headings()) }}">Sin datos para el periodo seleccionado.</td></tr>
+                <tr><td class="empty" colspan="{{ count($document->headingsList()) }}">Sin datos para el periodo seleccionado.</td></tr>
             @endforelse
         </tbody>
     </table>
     @if ($document->type->note() !== null)
         <p class="note">{{ $document->type->note() }}</p>
     @endif
-    <footer>CRMLAND | {{ $document->type->label() }} <span class="page">Pagina </span></footer>
+    <footer>CRMLAND | {{ $document->label() }} <span class="page">Pagina </span></footer>
 </body>
 </html>

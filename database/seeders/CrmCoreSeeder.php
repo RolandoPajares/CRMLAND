@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\LeadSource;
-use App\Models\LeadStatus;
+use App\Models\NavigationItem;
 use App\Models\Permission;
 use App\Models\PropertyType;
 use App\Models\Role;
@@ -20,7 +20,9 @@ class CrmCoreSeeder extends Seeder
 
         $this->syncRolePermissions($roles, $permissions);
         $this->seedLeadCatalogs();
+        $this->call(LeadPipelineStageSeeder::class);
         $this->seedPropertyCatalogs();
+        $this->seedNavigation();
     }
 
     /**
@@ -195,24 +197,75 @@ class CrmCoreSeeder extends Seeder
             );
         }
 
-        foreach ([
-            ['new', 'Nuevo', '#38bdf8', 1],
-            ['contacted', 'Contactado', '#34d399', 2],
-            ['follow_up', 'En seguimiento', '#fbbf24', 3],
-            ['appointment', 'Cita programada', '#a78bfa', 4],
-            ['negotiation', 'Negociacion', '#fb923c', 5],
-            ['closed_won', 'Cerrado / Ganado', '#22c55e', 6],
-            ['lost', 'Perdido', '#f87171', 7],
-        ] as [$slug, $name, $color, $sortOrder]) {
-            LeadStatus::query()->updateOrCreate(
-                ['slug' => $slug],
-                [
-                    'name' => $name,
-                    'color' => $color,
-                    'sort_order' => $sortOrder,
-                    'status' => UserStatus::Active->value,
-                ],
-            );
+    }
+
+    private function seedNavigation(): void
+    {
+        $groups = [
+            ['comercial', 'main', 'Comercial', 'bi-building-gear', 10],
+            ['marketing', 'main', 'Marketing', 'bi-megaphone', 20],
+            ['operaciones', 'main', 'Operaciones', 'bi-briefcase', 30],
+            ['administracion', 'main', 'Administración', 'bi-shield-lock', 40],
+            ['gestion-equipo', 'main', 'Gestión de equipo', 'bi-people', 40],
+            ['mi-cuenta', 'account', 'Mi cuenta', 'bi-person-circle', 90],
+        ];
+
+        $groupIds = array_fill_keys(array_column($groups, 0), 0);
+        foreach ($groups as [$code, $area, $label, $icon, $order]) {
+            $groupIds[$code] = NavigationItem::query()->updateOrCreate(['code' => $code], [
+                'area' => $area, 'type' => 'group', 'label' => $label, 'icon' => $icon,
+                'sort_order' => $order, 'is_active' => true,
+            ])->getKey();
+        }
+
+        $sections = [
+            ['captacion', 'comercial', 'Captación y clientes', 'bi-people', 10],
+            ['catalogo', 'comercial', 'Catálogo inmobiliario', 'bi-buildings', 20],
+            ['campanas', 'marketing', 'Campañas, canales, importaciones y reportes', 'bi-megaphone', 10],
+            ['operacion', 'operaciones', 'Reservas, ventas, contratos, pagos y comisiones', 'bi-receipt', 10],
+            ['admin', 'administracion', 'Organización, usuarios, roles, permisos y configuración', 'bi-shield-check', 10],
+            ['equipo', 'gestion-equipo', 'Usuarios y asignación de asesores', 'bi-person-gear', 10],
+            ['cuenta', 'mi-cuenta', 'Perfil, preferencias y seguridad', 'bi-person-circle', 10],
+        ];
+        $sectionIds = array_fill_keys(array_column($sections, 0), 0);
+        foreach ($sections as [$code, $parent, $label, $icon, $order]) {
+            $sectionIds[$code] = NavigationItem::query()->updateOrCreate(['code' => $code], [
+                'area' => $parent === 'mi-cuenta' ? 'account' : 'main', 'type' => 'section',
+                'parent_id' => $groupIds[$parent], 'label' => $label, 'icon' => $icon,
+                'sort_order' => $order, 'is_active' => true,
+            ])->getKey();
+        }
+
+        $items = [
+            ['dashboard', 'captacion', 'Panel', 'bi-speedometer2', 'dashboard', 'dashboard', 'dashboard.view', 10],
+            ['leads', 'captacion', 'Leads / prospectos', 'bi-people', 'leads.index', 'leads.*', 'leads.view', 20],
+            ['follow-ups', 'captacion', 'Seguimientos', 'bi-clipboard-check', 'follow-ups.index', 'follow-ups.*', 'followups.view', 30],
+            ['calendar', 'captacion', 'Calendario', 'bi-calendar3', 'calendar.index', 'calendar.*', 'appointments.view', 40],
+            ['properties', 'catalogo', 'Propiedades', 'bi-buildings', 'properties.index', 'properties.*', 'properties.view', 10],
+            ['pipeline', 'catalogo', 'Pipeline comercial', 'bi-kanban', 'pipeline.index', 'pipeline.*', 'pipeline.view', 20],
+            ['reports', 'campanas', 'Reportes', 'bi-bar-chart', 'reports.index', 'reports.*', 'reports.view', 10],
+            ['assistant', 'campanas', 'Asistente IA', 'bi-stars', 'assistant', 'assistant', 'dashboard.view', 20],
+            ['reservations', 'operacion', 'Reservas', 'bi-bookmark-star', 'reservations.index', 'reservations.*', 'appointments.view', 10],
+            ['sales', 'operacion', 'Ventas', 'bi-cash-stack', 'sales.index', 'sales.*', 'sales.view', 20],
+            ['commissions', 'operacion', 'Comisiones', 'bi-wallet2', 'commissions.index', 'commissions.*', 'commissions.view', 30],
+            ['users-admin', 'admin', 'Usuarios', 'bi-person-gear', 'users.index', 'users.*', 'users.create', 10],
+            ['roles', 'admin', 'Roles', 'bi-key', 'roles.index', 'roles.*', 'roles.view', 20],
+            ['permissions', 'admin', 'Permisos', 'bi-shield-check', 'permissions.index', 'permissions.*', 'permissions.view', 30],
+            ['settings', 'admin', 'Configuración global', 'bi-gear', 'settings.index', 'settings.*', 'settings.view', 40],
+            ['team-users', 'equipo', 'Usuarios', 'bi-person-gear', 'users.index', 'users.*', 'users.view', 10],
+            ['notifications', 'cuenta', 'Notificaciones', 'bi-bell', 'notifications.index', 'notifications.*', 'notifications.view', 10],
+            ['profile', 'cuenta', 'Perfil', 'bi-person-circle', 'profile.edit', 'profile.*', null, 20],
+            ['account-assistant', 'cuenta', 'Asistente IA', 'bi-stars', 'assistant', 'assistant', 'dashboard.view', 30],
+            ['appearance', 'cuenta', 'Preferencias', 'bi-sliders', 'appearance.edit', 'appearance.*', null, 40],
+            ['security', 'cuenta', 'Seguridad', 'bi-shield-lock', 'security.edit', 'security.*', null, 50],
+        ];
+        foreach ($items as [$code, $parent, $label, $icon, $route, $active, $permission, $order]) {
+            NavigationItem::query()->updateOrCreate(['code' => $code], [
+                'area' => $parent === 'cuenta' ? 'account' : 'main', 'type' => 'item',
+                'parent_id' => $sectionIds[$parent], 'label' => $label, 'icon' => $icon,
+                'route_name' => $route, 'active_pattern' => $active, 'permission' => $permission,
+                'sort_order' => $order, 'is_active' => true,
+            ]);
         }
     }
 
