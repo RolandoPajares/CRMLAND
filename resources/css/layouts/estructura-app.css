@@ -135,7 +135,7 @@
         transform: rotate(-90deg);
     }
     .crm-sidebar-top-group-content {
-        padding-top: 0.15rem;
+        padding-top: 45rem;
     }
     .crm-sidebar-submenu {
         margin: 0.15rem 0;
@@ -395,7 +395,7 @@
         font-size: 1.2rem;
     }
     .crm-sidebar-top-group-content {
-        padding: 0.3rem 0 0.7rem;
+        padding: 0.3rem 0 0.7rem 0.65rem;
     }
     .crm-sidebar-submenu {
         margin: 0.35rem 0 0.8rem;

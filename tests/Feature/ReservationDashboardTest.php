@@ -60,7 +60,7 @@ test('saves reservation workflow details and attached documents', function () {
     $lead = Lead::factory()->create(['assigned_user_id' => $advisor->id]);
     $property = Property::factory()->create(['assigned_user_id' => $advisor->id]);
     $document = UploadedFile::fake()->create('comprobante.pdf', 120, 'application/pdf');
-    Storage::fake('public');
+    Storage::fake('local');
     $this->actingAs($admin);
 
     Livewire::test('pages::reservations.index')
@@ -82,7 +82,7 @@ test('saves reservation workflow details and attached documents', function () {
         ->and($reservation->separation_amount)->toBe('5000.00')
         ->and($reservation->payment_status)->toBe('CONFIRMED')
         ->and($reservation->documents_json)->toHaveCount(1);
-    Storage::disk('public')->assertExists($reservation->documents_json[0]['storage_key']);
+    Storage::disk('local')->assertExists($reservation->documents_json[0]['storage_key']);
 });
 
 test('limits approval to administrators and supervisors in the reservation policy', function () {

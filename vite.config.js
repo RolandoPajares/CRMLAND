@@ -1,8 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
-import { defineConfig, lazyPlugins } from 'vite-plus';
-import { loadEnv } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), '');
@@ -10,7 +9,7 @@ export default defineConfig(({ mode }) => {
 
     return {
         base: `${appPath}/build/`,
-        plugins: lazyPlugins(() => [
+        plugins: [
             laravel({
                 input: [
                     'resources/css/app.css',
@@ -44,7 +43,7 @@ export default defineConfig(({ mode }) => {
                 ],
             }),
             tailwindcss(),
-        ]),
+        ],
         server: {
             cors: true,
             watch: {
